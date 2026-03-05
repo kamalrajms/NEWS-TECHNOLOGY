@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News Technology Dashboard</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f7fc;
+            color: #1e293b;
+            line-height: 1.5;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.4rem;
+            border-radius: 40px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+        }
+
+        .btn-home {
+            background: #1e293b;
+            color: white;
+        }
+
+        .btn-home:hover {
+            background: #0f172a;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn-error {
+            background: white;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-error:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .btn i {
+            font-size: 1rem;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .stat-item {
+            background: white;
+            border-radius: 20px;
+            padding: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.02);
+            border: 1px solid #eef2f6;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #dbeafe, #ede9fe);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2563eb;
+            font-size: 1.5rem;
+        }
+
+        .stat-content h4 {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #64748b;
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-content p {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.8rem;
+            margin-top: 1.5rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            border: 1px solid rgba(226, 232, 240, 0.6);
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 45px rgba(37, 99, 235, 0.1);
+            border-color: #b1c5e0;
+        }
+
+        .chart-card h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 0.75rem;
+        }
+
+        .chart-card h3 i {
+            color: #2563eb;
+            font-size: 1.3rem;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 280px;
+        }
+
+        @media (max-width: 900px) {
+            body { padding: 1rem; }
+            .chart-grid { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .header { flex-direction: column; align-items: start; gap: 1rem; }
+        }
+
+        @media (max-width: 500px) {
+            .stats-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-chart-pie" style="margin-right: 10px; color: #2563eb;"></i>News Technology Analytics</h1>
+            <div class="nav-buttons">
+                <a href="./home2.html" class="btn btn-home"><i class="fas fa-arrow-left"></i> Back to Home</a>
+                <a href="./Error2.html" class="btn btn-error"><i class="fas fa-file-alt"></i> Reports</a>
+                <a href="./Error2.html" class="btn btn-error"><i class="fas fa-cog"></i> Settings</a>
+                <a href="./Error2.html" class="btn btn-error"><i class="fas fa-chart-line"></i> Analytics</a>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-content">
+                    <h4>Active Users</h4>
+                    <p>24.5k</p>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+                <div class="stat-content">
+                    <h4>Revenue</h4>
+                    <p>$48.2k</p>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+                <div class="stat-content">
+                    <h4>Orders</h4>
+                    <p>3,280</p>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon"><i class="fas fa-chart-bar"></i></div>
+                <div class="stat-content">
+                    <h4>Conversion</h4>
+                    <p>16.3%</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Charts Grid -->
+        <div class="chart-grid">
+            <!-- Chart 1: Mixed Line & Bar (Dual Axis) -->
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-line"></i> Revenue & Profit Margin</h3>
+                <div class="chart-container" id="chart1"></div>
+            </div>
+            <!-- Chart 2: Stacked Bar Chart -->
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-bar"></i> Monthly Sales by Category</h3>
+                <div class="chart-container" id="chart2"></div>
+            </div>
+            <!-- Chart 3: Radar Chart -->
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-pie"></i> Performance Metrics</h3>
+                <div class="chart-container" id="chart3"></div>
+            </div>
+            <!-- Chart 4: Bubble Chart (Scatter with bubble size) -->
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-scatter"></i> Product Clusters</h3>
+                <div class="chart-container" id="chart4"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Wait for DOM to be ready
+        window.addEventListener('load', function() {
+            // --- Chart 1: Mixed Line & Bar (Revenue bars, Profit line) ---
+            const chart1 = echarts.init(document.getElementById('chart1'));
+            chart1.setOption({
+                tooltip: { trigger: 'axis' },
+                legend: { data: ['Revenue (USD)', 'Profit Margin (%)'], bottom: 0, icon: 'circle' },
+                grid: { left: '10%', right: '8%', top: '15%', bottom: '20%', containLabel: true },
+                xAxis: {
+                    type: 'category',
+                    data: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    axisLabel: { fontWeight: 500 }
+                },
+                yAxis: [
+                    { type: 'value', name: 'Revenue (k$)', nameLocation: 'middle', nameGap: 40 },
+                    { type: 'value', name: 'Margin %', nameLocation: 'middle', nameGap: 40 }
+                ],
+                series: [
+                    { name: 'Revenue (USD)', type: 'bar', data: [125, 150, 185, 220, 195, 240, 280, 310, 295, 330, 360, 420], itemStyle: { color: '#3b82f6' }, barWidth: '40%' },
+                    { name: 'Profit Margin (%)', type: 'line', yAxisIndex: 1, data: [12, 14, 15, 18, 17, 19, 22, 24, 23, 25, 27, 30], smooth: true, lineStyle: { color: '#f97316', width: 4 }, symbol: 'circle', symbolSize: 8 }
+                ]
+            });
+
+            // --- Chart 2: Stacked Bar Chart (Monthly sales by category) ---
+            const chart2 = echarts.init(document.getElementById('chart2'));
+            chart2.setOption({
+                tooltip: { trigger: 'axis' },
+                legend: { data: ['Electronics', 'Clothing', 'Home', 'Sports'], bottom: 0 },
+                grid: { left: '10%', right: '5%', top: '15%', bottom: '20%' },
+                xAxis: { type: 'category', data: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'] },
+                yAxis: { type: 'value', name: 'Sales (units)' },
+                series: [
+                    { name: 'Electronics', type: 'bar', stack: 'total', data: [320, 380, 410, 470, 520, 610], itemStyle: { color: '#2563eb' } },
+                    { name: 'Clothing', type: 'bar', stack: 'total', data: [280, 310, 350, 390, 430, 500], itemStyle: { color: '#10b981' } },
+                    { name: 'Home', type: 'bar', stack: 'total', data: [190, 220, 260, 300, 350, 410], itemStyle: { color: '#f59e0b' } },
+                    { name: 'Sports', type: 'bar', stack: 'total', data: [130, 150, 180, 210, 250, 300], itemStyle: { color: '#ef4444' } }
+                ]
+            });
+
+            // --- Chart 3: Radar Chart (Performance metrics) ---
+            const chart3 = echarts.init(document.getElementById('chart3'));
+            chart3.setOption({
+                tooltip: { trigger: 'item' },
+                legend: { data: ['Current Year', 'Last Year'], bottom: 0 },
+                radar: {
+                    indicator: [
+                        { name: 'Sales', max: 100 },
+                        { name: 'Customer Sat.', max: 100 },
+                        { name: 'Market Share', max: 100 },
+                        { name: 'Growth', max: 100 },
+                        { name: 'Retention', max: 100 },
+                        { name: 'Efficiency', max: 100 }
+                    ],
+                    center: ['50%', '45%'],
+                    radius: '60%'
+                },
+                series: [{
+                    type: 'radar',
+                    data: [
+                        { value: [90, 85, 70, 80, 88, 75], name: 'Current Year', areaStyle: { color: 'rgba(37, 99, 235, 0.3)' }, lineStyle: { color: '#2563eb', width: 2 } },
+                        { value: [70, 80, 60, 65, 75, 70], name: 'Last Year', areaStyle: { color: 'rgba(249, 115, 22, 0.2)' }, lineStyle: { color: '#f97316', width: 2 } }
+                    ]
+                }]
+            });
+
+            // --- Chart 4: Bubble Chart (Scatter with bubble size) ---
+            const chart4 = echarts.init(document.getElementById('chart4'));
+            chart4.setOption({
+                tooltip: { trigger: 'item', formatter: '{b}: Price: {c[0]}k, Sales: {c[1]}k, Profit: {c[2]}%' },
+                legend: { data: ['Products'], bottom: 0 },
+                grid: { left: '10%', right: '8%', top: '15%', bottom: '20%' },
+                xAxis: { type: 'value', name: 'Price (USD)' },
+                yAxis: { type: 'value', name: 'Sales Volume (k)' },
+                series: [{
+                    name: 'Products',
+                    type: 'scatter',
+                    data: [
+                        [12, 34, 18], [20, 55, 22], [8, 28, 15], [45, 80, 25], [30, 62, 20],
+                        [55, 45, 28], [18, 48, 16], [70, 95, 32], [25, 70, 24], [38, 88, 29]
+                    ],
+                    symbolSize: function(val) { return val[2] * 2; },  // bubble size based on profit margin
+                    itemStyle: {
+                        color: '#8b5cf6',
+                        opacity: 0.8
+                    },
+                    emphasis: { focus: 'series' }
+                }]
+            });
+
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                chart1.resize();
+                chart2.resize();
+                chart3.resize();
+                chart4.resize();
+            });
+        });
+    </script>
+
+    <!-- Optional note -->
+    <div style="margin-top: 2rem; text-align: center; font-size: 0.85rem; color: #64748b;">
+        <i class="fas fa-info-circle"></i> 
+        Click <strong>Back to Home</strong> to go to home2.html. Other buttons lead to error2.html (demo).
+    </div>
+</body>
+</html>

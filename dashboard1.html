@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nexus · advanced technology dashboard</title>
+    <!-- font awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- google font inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            background: #f2f5fb;
+            color: #152b40;
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ---------- SIDEBAR (glass) ---------- */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(195deg, #0d2740 0%, #123456 100%);
+            backdrop-filter: blur(2px);
+            color: #ebf3fe;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.3rem;
+            box-shadow: 8px 0 28px rgba(0, 25, 45, 0.3);
+            transition: 0.25s;
+        }
+
+        .logo-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .logo-icon {
+            background: #2f7cf0;
+            width: 46px;
+            height: 46px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            box-shadow: 0 10px 18px -6px #0e3555;
+        }
+
+        .logo-text h2 {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white;
+            letter-spacing: -0.3px;
+            line-height: 1.2;
+        }
+        .logo-text span {
+            font-weight: 400;
+            font-size: 0.7rem;
+            color: #9bbaf0;
+        }
+
+        /* navigation links (all are <a>) */
+        .nav-links {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem 1.2rem;
+            border-radius: 14px;
+            font-weight: 500;
+            color: #c7dcff;
+            text-decoration: none;
+            transition: 0.18s;
+            font-size: 0.95rem;
+        }
+        .nav-links a i {
+            width: 24px;
+            font-size: 1.3rem;
+        }
+        .nav-links a.active {
+            background: #1d4468;
+            color: white;
+            box-shadow: 0 6px 12px rgba(0,20,40,0.6);
+        }
+        .nav-links a:not(.active):hover {
+            background: rgba(255,255,255,0.06);
+            color: white;
+        }
+
+        .user-section {
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 1.5rem;
+        }
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: rgba(0,0,0,0.25);
+            padding: 0.7rem 0.9rem;
+            border-radius: 50px;
+        }
+        .user-card img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #3e7eda;
+        }
+        .user-info h5 {
+            color: white;
+            font-size: 0.95rem;
+        }
+        .user-info p {
+            color: #a2c2f0;
+            font-size: 0.7rem;
+        }
+
+        /* ---------- MAIN PANEL ---------- */
+        .main {
+            flex: 1;
+            padding: 2rem 2.2rem;
+            overflow-y: auto;
+            background: #f8fafd;
+        }
+
+        /* top navigation bar with back button & actions (all <a>) */
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.2rem 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .left-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .back-btn {
+            background: white;
+            border: 1px solid #d4e2f0;
+            border-radius: 40px;
+            padding: 0.6rem 1.4rem 0.6rem 1rem;
+            color: #1f4b77;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+        .back-btn i {
+            font-size: 1rem;
+        }
+        .back-btn:hover {
+            background: #ecf5ff;
+            border-color: #7fa9d0;
+        }
+
+        .page-indicator h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #103450, #265d83);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .action-btn {
+            background: white;
+            border: 1px solid #d2e2f5;
+            border-radius: 36px;
+            padding: 0.6rem 1.4rem;
+            font-weight: 600;
+            color: #1d4e7a;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            transition: 0.15s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+        .action-btn i {
+            font-size: 1rem;
+        }
+        .action-btn.primary {
+            background: #1d4e7a;
+            border-color: #1d4e7a;
+            color: white;
+        }
+        .action-btn:hover {
+            background: #e1efff;
+            border-color: #7aa5d4;
+        }
+        .action-btn.primary:hover {
+            background: #0f3b5c;
+            border-color: #0f3b5c;
+        }
+
+        /* kpi cards grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.8rem;
+            margin-bottom: 2.5rem;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.6rem 1.5rem;
+            border: 1px solid #eaf1fc;
+            box-shadow: 0 14px 24px -16px rgba(30,60,90,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: 0.2s;
+        }
+        .kpi-left h4 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #5e7d9e;
+            letter-spacing: 0.4px;
+        }
+        .kpi-left .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #123456;
+            line-height: 1.2;
+        }
+        .trend-badge {
+            background: #e3f3ea;
+            color: #1a7640;
+            font-size: 0.75rem;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            display: inline-block;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+        .kpi-icon {
+            background: #eef4fe;
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            color: #1d4e7a;
+        }
+
+        /* charts row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1.3fr 0.9fr;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+        .chart-card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.5rem 1.8rem 2rem;
+            border: 1px solid #e2ecf8;
+        }
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+        }
+        .chart-header h3 {
+            font-weight: 700;
+            color: #1c4465;
+        }
+        .chart-header a {
+            background: #ecf3fb;
+            padding: 0.3rem 1.2rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1b5a8c;
+            text-decoration: none;
+            border: 1px solid transparent;
+        }
+        .chart-header a:hover {
+            background: #d7e8ff;
+        }
+
+        .bar-cluster {
+            display: flex;
+            align-items: flex-end;
+            height: 200px;
+            gap: 1.2rem;
+            margin-top: 1.2rem;
+        }
+        .bar-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .bar {
+            width: 100%;
+            background: linear-gradient(0deg, #2a6eb0, #5896e0);
+            border-radius: 16px 16px 8px 8px;
+            height: calc(70% + 20px);
+        }
+        .bar-item:nth-child(1) .bar { height: 140px; }
+        .bar-item:nth-child(2) .bar { height: 190px; }
+        .bar-item:nth-child(3) .bar { height: 110px; }
+        .bar-item:nth-child(4) .bar { height: 220px; }
+        .bar-item:nth-child(5) .bar { height: 170px; }
+        .bar-item:nth-child(6) .bar { height: 90px; }
+        .bar-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #42698b;
+        }
+
+        .donut-placeholder {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 1rem 0;
+        }
+        .circle-mock {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(#2b6ed7 0deg 260deg, #dbeafe 260deg 360deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 2.2rem;
+            color: #163c61;
+            box-shadow: inset 0 0 0 10px white;
+        }
+
+        /* recent activity table + action row (all buttons <a>) */
+        .activity-panel {
+            background: white;
+            border-radius: 28px;
+            padding: 1.8rem 2rem 2.2rem;
+            border: 1px solid #e2ecf8;
+            margin-bottom: 2.2rem;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .panel-header h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #123b5a;
+        }
+        .action-links {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .action-links a {
+            background: #eaf2fc;
+            border-radius: 40px;
+            padding: 0.4rem 1.2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1d4f7c;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            border: 1px solid #c9def5;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            text-align: left;
+            padding: 1rem 0.3rem 0.7rem;
+            color: #577594;
+            font-weight: 600;
+            font-size: 0.8rem;
+            border-bottom: 2px solid #e5effa;
+        }
+        td {
+            padding: 0.9rem 0.3rem;
+            border-bottom: 1px solid #ecf3fc;
+            font-weight: 500;
+            color: #1f3d57;
+        }
+        .badge {
+            background: #e3efff;
+            color: #1d5980;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .badge.green {
+            background: #def5e6;
+            color: #0c6e3c;
+        }
+        .badge.orange {
+            background: #ffefe3;
+            color: #b15619;
+        }
+        td a {
+            color: #2069b4;
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px dashed;
+        }
+
+        /* bottom card grid with extra actions (all <a>) */
+        .bottom-card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+        .insight-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            border: 1px solid #deecfb;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+        .insight-icon {
+            background: #e6f0fe;
+            width: 52px;
+            height: 52px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #1d5282;
+        }
+        .insight-card h4 {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        .insight-card p {
+            color: #496f92;
+            font-size: 0.9rem;
+        }
+        .card-action {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 0.4rem;
+        }
+        .card-action a {
+            background: #eef5fd;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #13507c;
+            text-decoration: none;
+            border: 1px solid #bdd6f0;
+        }
+        .card-action span {
+            font-weight: 700;
+            color: #1d6190;
+        }
+
+        /* FULL responsive */
+        @media (max-width: 1100px) {
+            .kpi-grid { grid-template-columns: repeat(2,1fr); }
+            .charts-row { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 900px) {
+            .dashboard { flex-direction: column; }
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-items: center;
+                padding: 1rem 2rem;
+                gap: 1rem;
+            }
+            .logo-wrapper { margin-bottom: 0; border-bottom: none; }
+            .nav-links { flex-direction: row; flex-wrap: wrap; }
+            .user-section { margin-top: 0; border-top: none; padding-top: 0; }
+        }
+        @media (max-width: 700px) {
+            .main { padding: 1.5rem; }
+            .kpi-grid { grid-template-columns: 1fr; }
+            .bottom-card-grid { grid-template-columns: 1fr; }
+            .top-bar { flex-direction: column; align-items: stretch; }
+            .header-actions { justify-content: flex-start; }
+        }
+
+        /* all buttons are <a> — underline removed, custom hover */
+        a { text-decoration: none; }
+        .nav-links a, .back-btn, .action-btn, .action-links a, .card-action a {
+            transition: all 0.15s;
+        }
+        /* image hover effect (profile) */
+        .user-card img:hover {
+            transform: scale(1.04);
+            border-color: #f0c674;
+            transition: 0.2s;
+        }
+        /* subtle image zoom on any .insight-icon (just for fun) */
+        .insight-card:hover .insight-icon {
+            transform: scale(1.02);
+            background: #d4e7ff;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <!-- ========== SIDEBAR (every link is <a>) ========= -->
+    <aside class="sidebar">
+        <div class="logo-wrapper">
+            <div class="logo-icon"><i class="fas fa-globe"></i></div>
+            <div class="logo-text">
+                <h2>nexus<span style="display:block; font-size:0.65rem;">technology command</span></h2>
+            </div>
+        </div>
+        <div class="nav-links">
+            <a href="./error.html" class="active"><i class="fas fa-chart-pie"></i> Overview</a>
+            <a href="./error.html"><i class="fas fa-cloud"></i> Services</a>
+            <a href="./error.html"><i class="fas fa-shield-halved"></i> Security</a>
+            <a href="./error.html"><i class="fas fa-database"></i> Databases</a>
+            <a href="./error.html"><i class="fas fa-chart-line"></i> Analytics</a>
+            <a href="./error.html"><i class="fas fa-clock-rotate-left"></i> Audit log</a>
+            <a href="./error.html"><i class="fas fa-gear"></i> Settings</a>
+        </div>
+        <div class="user-section">
+            <a href="#" class="user-card" style="text-decoration:none; color:inherit;">
+                <img src="https://picsum.photos/id/1005/100/100?grayscale&seed=adv" alt="user">
+                <div class="user-info">
+                    <h5>Elena Voss</h5>
+                    <p>sysadmin · lead</p>
+                </div>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ========== MAIN CONTENT ========= -->
+    <main class="main">
+        <!-- top bar with BACK button and ACTION buttons (all <a>) -->
+        <div class="top-bar">
+            <div class="left-actions">
+                <a href="./index.html" class="back-btn"><i class="fas fa-arrow-left"></i> back to home</a>
+                <div class="page-indicator">
+                    <h1>infra dashboard</h1>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="./error.html" class="action-btn"><i class="fas fa-download"></i> export</a>
+                <a href="./error.html" class="action-btn primary"><i class="fas fa-plus-circle"></i> new service</a>
+                <a href="./error.html" class="action-btn"><i class="fas fa-bell"></i> alerts</a>
+            </div>
+        </div>
+
+        <!-- KPI cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-left">
+                    <h4>active services</h4>
+                    <div class="value">38</div>
+                    <span class="trend-badge"><i class="fas fa-arrow-up"></i> +4</span>
+                </div>
+                <div class="kpi-icon"><i class="fas fa-rocket"></i></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-left">
+                    <h4>uptime (30d)</h4>
+                    <div class="value">99.98%</div>
+                    <span class="trend-badge"><i class="fas fa-check"></i> stable</span>
+                </div>
+                <div class="kpi-icon"><i class="fas fa-clock"></i></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-left">
+                    <h4>api calls (M)</h4>
+                    <div class="value">24.5</div>
+                    <span class="trend-badge"><i class="fas fa-chart-line"></i> +12%</span>
+                </div>
+                <div class="kpi-icon"><i class="fas fa-chart-simple"></i></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-left">
+                    <h4>incidents</h4>
+                    <div class="value">2</div>
+                    <span class="trend-badge" style="background:#ffe7d9; color:#b15519;">resolved 1</span>
+                </div>
+                <div class="kpi-icon"><i class="fas fa-shield-halved"></i></div>
+            </div>
+        </div>
+
+        <!-- double chart row -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>requests per region</h3>
+                    <a href="./error.html"> filter</a>
+                </div>
+                <div class="bar-cluster">
+                    <div class="bar-item"><div class="bar"></div><span class="bar-label">na</span></div>
+                    <div class="bar-item"><div class="bar"></div><span class="bar-label">eu</span></div>
+                    <div class="bar-item"><div class="bar"></div><span class="bar-label">asia</span></div>
+                    <div class="bar-item"><div class="bar"></div><span class="bar-label">sa</span></div>
+                    <div class="bar-item"><div class="bar"></div><span class="bar-label">af</span></div>
+                    <div class="bar-item"><div class="bar"></div><span class="bar-label">au</span></div>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>system health</h3>
+                    <a href="./error.html">details</a>
+                </div>
+                <div class="donut-placeholder">
+                    <div class="circle-mock">96%</div>
+                </div>
+                <div style="display:flex; gap:1rem; justify-content:center; font-size:0.85rem;">
+                    <span><span style="color:#2b6ed7;">●</span> allocated</span>
+                    <span><span style="color:#dbeafe;">●</span> free</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- activity panel with action buttons -->
+        <div class="activity-panel">
+            <div class="panel-header">
+                <h3>recent activity · online services</h3>
+                <div class="action-links">
+                    <a href="./error.html"> refresh</a>
+                    <a href="./error.html"> log</a>
+                    <a href="./error.html" class="primary" style="background:#1d4e7a; color:white;">+ alert rule</a>
+                </div>
+            </div>
+            <table>
+                <thead><tr><th>service</th><th>region</th><th>status</th><th>latency</th><th>action</th></tr></thead>
+                <tbody>
+                    <tr><td>api-gateway</td><td>us-east-1</td><td><span class="badge green">active</span></td><td>43ms</td><td><a href="./error.html"><i class="fas fa-eye"></i> view</a></td></tr>
+                    <tr><td>auth-service</td><td>eu-west-2</td><td><span class="badge green">active</span></td><td>78ms</td><td><a href="./error.html">details</a></td></tr>
+                    <tr><td>storage-db</td><td>ap-south-1</td><td><span class="badge orange">degraded</span></td><td>312ms</td><td><a href="./error.html">troubleshoot</a></td></tr>
+                    <tr><td>cdn-edge</td><td>global</td><td><span class="badge green">active</span></td><td>22ms</td><td><a href="./error.html">metrics</a></td></tr>
+                    <tr><td>backup-s3</td><td>us-west-2</td><td><span class="badge">syncing</span></td><td>890ms</td><td><a href="./error.html">retry</a></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- bottom insight cards with action buttons (all <a>) -->
+        <div class="bottom-card-grid">
+            <div class="insight-card">
+                <div class="insight-icon"><i class="fas fa-microchip"></i></div>
+                <h4>edge deployment</h4>
+                <p>v3.2.0 rolled out to 92% of nodes. finalize within 2h.</p>
+                <div class="card-action">
+                    <a href="./error.html"> resume</a>
+                    <span>92%</span>
+                </div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-icon"><i class="fas fa-lock"></i></div>
+                <h4>security scan</h4>
+                <p>2 low‑risk vulnerabilities. patch available.</p>
+                <div class="card-action">
+                    <a href="./error.html"> review</a>
+                    <span style="color:#b7681a;">action needed</span>
+                </div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-icon"><i class="fas fa-chart-pie"></i></div>
+                <h4>cost optimizer</h4>
+                <p>current $4.2k · 7% under forecast. right‑size suggestions ready.</p>
+                <div class="card-action">
+                    <a href="./error.html"> optimize</a>
+                    <span>−7%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- extra row with quick actions (more <a> buttons) -->
+        <div style="margin-top: 2rem; display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; padding: 0.6rem 0;">
+            <span style="font-weight:600; color:#2b5f8a;">quick actions:</span>
+            <a href="./error.html" class="action-btn" style="padding:0.4rem 1.2rem;"><i class="fas fa-terminal"></i> shell</a>
+            <a href="./error.html" class="action-btn" style="padding:0.4rem 1.2rem;"><i class="fas fa-chart-bar"></i> report</a>
+            <a href="./error.html" class="action-btn primary" style="padding:0.4rem 1.2rem;"><i class="fas fa-bell"></i> notify team</a>
+            <a href="./error.html" class="action-btn" style="padding:0.4rem 1.2rem;"><i class="fas fa-rotate"></i> restart</a>
+        </div>
+    </main>
+</div>
+<!-- all images from picsum (can be webp) with onerror not needed, they're fine -->
+</body>
+</html>
